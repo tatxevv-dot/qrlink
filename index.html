@@ -624,6 +624,7 @@ const DEFAULT_STATE = {
   difficulty: 'beginner',
   soundOn: true,
   lightMode: true,
+  themeV2: true,
   robotExpression: 'happy',
   avatar: {
     antenna: 'standard',
@@ -649,6 +650,7 @@ function loadState() {
     if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
     const parsed = JSON.parse(raw);
     const merged = { ...DEFAULT_STATE, ...parsed, avatar: { ...DEFAULT_STATE.avatar, ...(parsed.avatar || {}) }, stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) } };
+    if (!parsed.themeV2) { merged.lightMode = true; merged.themeV2 = true; }
     // Streak calculation
     const today = new Date().toDateString();
     if (merged.lastVisit !== today) {
