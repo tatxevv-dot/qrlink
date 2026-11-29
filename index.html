@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RoboLingua AI: English Learning Adventure</title>
+<style>
+/* ==========================================================================
+   CSS VARIABLES & THEME TOKENS (Cyber-Lab Dark & Light Modes)
+   ========================================================================== */
+:root {
+  --bg-main: #090d16;
+  --bg-panel: #111827;
+  --bg-card: #1a2333;
+  --bg-input: #0d131f;
+  --border-color: #26354d;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-cyan: #00f0ff;
+  --accent-cyan-glow: rgba(0, 240, 255, 0.25);
+  --accent-emerald: #10b981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.25);
+  --accent-amber: #f59e0b;
+  --accent-amber-glow: rgba(245, 158, 11, 0.25);
+  --accent-purple: #a855f7;
+  --accent-rose: #f43f5e;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body.light-mode {
+  --bg-main: #eef4fa;
+  --bg-panel: #ffffff;
+  --bg-card: #f8fafc;
+  --bg-input: #e2e8f0;
+  --border-color: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-cyan: #0284c7;
+  --accent-cyan-glow: rgba(2, 132, 199, 0.18);
+  --accent-emerald: #059669;
+  --accent-emerald-glow: rgba(5, 150, 105, 0.18);
+  --accent-amber: #d97706;
+  --accent-amber-glow: rgba(217, 119, 6, 0.18);
+  --accent-purple: #7e22ce;
+  --accent-rose: #e11d48;
+  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   RESET & BASE LAYOUT
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(circle at 15% 15%, var(--accent-cyan-glow) 0%, transparent 35%),
+    radial-gradient(circle at 85% 85%, var(--accent-emerald-glow) 0%, transparent 35%);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Subtle Grid Pattern Overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(to right, rgba(128,128,128,0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(128,128,128,0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 16px 80px;
+}
+
+/* ==========================================================================
+   TOP HUD BAR (Gamification Status)
+   ========================================================================== */
+.hud-bar {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.brand-logo-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 0 12px var(--accent-cyan-glow);
+}
+
+.brand-title h1 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-title span {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  display: block;
+}
+
+.hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 5px 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.xp-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 90px;
+}
+
+.xp-bar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.xp-track {
+  height: 6px;
+  background: var(--bg-input);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+  width: 20%;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s, background 0.2s;
+}
+
+.icon-btn:hover, .icon-btn:active {
+  border-color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   ROBOT COMPANION BANNER
+   ========================================================================== */
+.companion-dock {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.robot-avatar-stage {
+  width: 84px;
+  height: 84px;
+  min-width: 84px;
+  border-radius: 16px;
+  background: radial-gradient(circle, var(--accent-cyan-glow) 0%, var(--bg-input) 85%);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  animation: floatBot 3.2s ease-in-out infinite;
+}
+
+@keyframes floatBot {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.robot-speech-box {
+  flex: 1;
+}
+
+.robot-name-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px var(--accent-emerald);
+  animation: pulseDot 1.6s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.robot-dialogue {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.customize-mini-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.customize-mini-btn:hover {
+  background: var(--accent-cyan);
+  color: #090d16;
+}
+
+/* ==========================================================================
+   DIFFICULTY LEVEL SELECTOR & NAVIGATION
+   ========================================================================== */
+.level-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.level-tabs {
+  display: flex;
+  background: var(--bg-panel);
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  gap: 4px;
+  flex: 1;
+  min-width: 280px;
+}
+
+.level-btn {
+  flex: 1;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.level-btn.active {
+  background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+  color: #fff;
+  box-shadow: 0 4px 12px var(--accent-cyan-glow);
+}
+
+.back-home-btn {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.back-home-btn:hover {
+  border-color: var(--accent-cyan);
+}
+
+/* ==========================================================================
+   MODULE HUB CARDS (HOME SCREEN)
+   ========================================================================== */
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.module-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.module-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 12px 28px rgba(0, 240, 255, 0.14);
+}
+
+.module-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.module-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.module-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--accent-emerald);
+  border: 1px solid var(--border-color);
+}
+
+.module-card h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.module-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.module-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+/* ==========================================================================
+   WORKSPACE CONTAINER & COMMON CONTROLS
+   ========================================================================== */
+.workspace-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sub-tab-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sub-tab-btn.active {
+  background: var(--accent-cyan);
+  color: #090d16;
+  border-color: var(--accent-cyan);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+  color: #fff;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 14px var(--accent-cyan-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+.btn-emerald {
+  background: linear-gradient(135deg, var(--accent-emerald), #059669);
+  color: #fff;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px var(--accent-emerald-glow);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-cyan);
+}
+
+/* ==========================================================================
+   MODULE 1: VOCABULARY (Flashcards, Matching, Gap-Fill)
+   ========================================================================== */
+.flashcard-scene {
+  perspective: 1000px;
+  max-width: 480px;
+  height: 240px;
+  margin: 12px auto 20px;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard-scene.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  border-color: var(--accent-emerald);
+}
+
+.fc-word {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.fc-phonetic {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.fc-def {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.fc-example {
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-item {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.match-item.selected {
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-glow);
+}
+
+.match-item.matched {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-glow);
+  color: var(--accent-emerald);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.match-item.wrong {
+  border-color: var(--accent-rose);
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* ==========================================================================
+   MODULE 2: READING (Cyber-Archives)
+   ========================================================================== */
+.passage-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 18px;
+  font-size: 1.02rem;
+  line-height: 1.78;
+  margin-bottom: 18px;
+}
+
+.vocab-highlight {
+  color: var(--accent-cyan);
+  font-weight: 800;
+  border-bottom: 2px dashed var(--accent-cyan);
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.vocab-highlight:hover {
+  background: var(--accent-cyan-glow);
+}
+
+.vocab-tooltip-bar {
+  background: var(--bg-input);
+  border-left: 4px solid var(--accent-cyan);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+}
+
+.quiz-option {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quiz-option:hover {
+  border-color: var(--accent-cyan);
+}
+
+.quiz-option.correct {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-glow);
+}
+
+.quiz-option.incorrect {
+  border-color: var(--accent-rose);
+  background: rgba(244, 63, 94, 0.15);
+}
+
+/* ==========================================================================
+   MODULE 3: WRITING (Neural Text Builder)
+   ========================================================================== */
+.tile-bank, .answer-slot-box {
+  min-height: 58px;
+  background: var(--bg-input);
+  border: 2px dashed var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.answer-slot-box {
+  border-style: solid;
+  border-color: var(--accent-cyan);
+}
+
+.word-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s, border-color 0.2s;
+}
+
+.word-tile:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-2px);
+}
+
+.writing-textarea {
+  width: 100%;
+  min-height: 120px;
+  background: var(--bg-input);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.98rem;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.writing-textarea:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+}
+
+.ai-feedback-card {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-emerald);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   MODULE 4: SPEAKING (VoiceBot Studio)
+   ========================================================================== */
+.phonetic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.target-phrase {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+
+.syllable-guide {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--accent-amber);
+  margin-bottom: 8px;
+}
+
+.mic-pulse-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--accent-rose), #be123c);
+  color: #fff;
+  font-size: 1.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+  transition: transform 0.2s;
+}
+
+.mic-pulse-btn.listening {
+  animation: micRing 1.1s infinite;
+  background: var(--accent-emerald);
+}
+
+@keyframes micRing {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 18px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.checklist-box {
+  background: var(--bg-input);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-emerald);
+}
+
+/* ==========================================================================
+   MODULE 5: AI ENGLISH TUTOR (Chat Engine)
+   ========================================================================== */
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.topic-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.topic-chip:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.chat-window {
+  height: 340px;
+  overflow-y: auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.chat-msg {
+  max-width: 84%;
+  padding: 11px 15px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  animation: fadeIn 0.2s ease;
+}
+
+.chat-msg.bot {
+  align-self: flex-start;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.grammar-tip-pill {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 0.8rem;
+  color: var(--accent-amber);
+  font-weight: 600;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text-primary);
+  font-size: 0.94rem;
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+}
+
+/* ==========================================================================
+   MODALS (Trophies, Avatar Studio, Reward Pop-up)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.78);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--bg-panel);
+  border: 2px solid var(--border-color);
+  border-radius: 20px;
+  max-width: 540px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  animation: popScale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popScale {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.badge-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  opacity: 0.45;
+  filter: grayscale(1);
+  transition: all 0.25s;
+}
+
+.badge-item.unlocked {
+  opacity: 1;
+  filter: none;
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 14px var(--accent-amber-glow);
+}
+
+.badge-emoji {
+  font-size: 2rem;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.custom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.custom-option {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.custom-option.equipped {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-glow);
+}
+
+/* Confetti Canvas */
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  .companion-dock {
+    flex-direction: column;
+    text-align: center;
+  }
+  .match-grid {
+    grid-template-columns: 1fr;
+  }
+  .hud-bar {
+    justify-content: center;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="app-container">
+  <!-- TOP GAMIFICATION HUD -->
+  <header class="hud-bar">
+    <div class="brand-area" onclick="navigateHome()">
+      <div class="brand-logo-badge">🤖</div>
+      <div class="brand-title">
+        <h1>RoboLingua AI</h1>
+        <span>Offline Cyber-English Lab</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill" title="Player Rank & XP">
+        <span>⚡ LVL <strong id="hudLevel">1</strong></span>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-top">
+            <span id="hudXpText">0 / 100 XP</span>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="hudXpFill"></div></div>
+        </div>
+      </div>
+
+      <div class="stat-pill" title="Robo-Coins for Avatar Studio">
+        <span>🪙 <strong id="hudCoins">50</strong></span>
+      </div>
+
+      <div class="stat-pill" title="Robot Core Energy">
+        <span>🔋 <strong id="hudEnergy">100%</strong></span>
+      </div>
+
+      <div class="stat-pill" title="Daily Learning Streak">
+        <span>🔥 <strong id="hudStreak">1</strong>d</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="icon-btn" onclick="openTrophiesModal()" title="Trophies & Badges">🏆</button>
+      <button class="icon-btn" onclick="openAvatarModal()" title="Customize Robot">🛠️</button>
+      <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound FX">🔊</button>
+      <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Theme">🌓</button>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE SVG ROBOT COMPANION DOCK -->
+  <section class="companion-dock">
+    <div class="robot-avatar-stage" id="mainRobotStage" onclick="pokeRobot()" title="Tap Robo-Spark!">
+      <!-- Dynamic SVG injected by JS -->
+    </div>
+    <div class="robot-speech-box">
+      <div class="robot-name-tag">
+        <span class="status-dot"></span>
+        <span id="robotStatusLabel">UNIT-X7 • ONLINE & READY</span>
+      </div>
+      <div class="robot-dialogue" id="robotDialogue">
+        "Greetings, Cadet! Select your English proficiency tier below and choose a training module to power up your neural circuits!"
+      </div>
+    </div>
+    <button class="customize-mini-btn" onclick="openAvatarModal()">🎨 Customize Bot</button>
+  </section>
+
+  <!-- DIFFICULTY LEVEL & NAVIGATION BAR -->
+  <div class="level-bar">
+    <div class="level-tabs" id="levelSelector">
+      <button class="level-btn active" data-level="beginner" onclick="setDifficulty('beginner')">🌱 Beginner (A1–A2)</button>
+      <button class="level-btn" data-level="intermediate" onclick="setDifficulty('intermediate')">⚙️ Intermediate (B1–B2)</button>
+      <button class="level-btn" data-level="advanced" onclick="setDifficulty('advanced')">🚀 Advanced (C1)</button>
+    </div>
+    <button class="back-home-btn" id="backHomeBtn" style="display:none;" onclick="navigateHome()">⬅️ Command Hub</button>
+  </div>
+
+  <!-- MAIN DYNAMIC VIEWPORT -->
+  <main id="mainViewport">
+    <!-- Home Hub or Active Module renders here -->
+  </main>
+</div>
+
+<!-- MODAL: TROPHIES & BADGES -->
+<div class="modal-backdrop" id="trophiesModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🏆 Cyber-Academy Trophies</h2>
+      <button class="icon-btn" onclick="closeModal('trophiesModal')">✖</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:14px;">
+      Complete tasks across all 5 modules to unlock permanent Holo-Badges!
+    </p>
+    <div class="badges-grid" id="badgesGrid"></div>
+    <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center;">
+      <button class="btn-secondary" style="font-size:0.76rem; color:var(--accent-rose);" onclick="resetAllProgress()">🗑️ Reset Save Data</button>
+      <button class="btn-primary" onclick="closeModal('trophiesModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CUSTOMIZE ROBOT AVATAR STUDIO -->
+<div class="modal-backdrop" id="avatarModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🛠️ Robo-Customization Lab</h2>
+      <button class="icon-btn" onclick="closeModal('avatarModal')">✖</button>
+    </div>
+    <div style="display:flex; justify-content:center; margin-bottom:14px;">
+      <div class="robot-avatar-stage" id="modalRobotPreview" style="width:110px; height:110px;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.85rem; margin-bottom:14px;">
+      Available Balance: <strong>🪙 <span id="modalCoinBalance">50</span> Robo-Coins</strong>
+    </p>
+
+    <h4 style="margin-bottom:8px; color:var(--accent-cyan);">1. Antenna Array</h4>
+    <div class="custom-grid" id="antennaOptions"></div>
+
+    <h4 style="margin-bottom:8px; color:var(--accent-cyan);">2. Optical Visor Core</h4>
+    <div class="custom-grid" id="visorOptions"></div>
+
+    <h4 style="margin-bottom:8px; color:var(--accent-cyan);">3. Chassis Armor Paint</h4>
+    <div class="custom-grid" id="colorOptions"></div>
+
+    <div style="text-align:right; margin-top:10px;">
+      <button class="btn-primary" onclick="closeModal('avatarModal')">Save & Equip</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CELEBRATION REWARD POPUP -->
+<div class="modal-backdrop" id="rewardModal">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:3.5rem; margin-bottom:8px;" id="rewardEmoji">🎉</div>
+    <h2 id="rewardTitle" style="color:var(--accent-cyan); margin-bottom:6px;">Mission Accomplished!</h2>
+    <p id="rewardDesc" style="color:var(--text-secondary); margin-bottom:16px;">You earned +25 XP and +15 Robo-Coins!</p>
+    <div id="rewardBadgeNotice" style="display:none; background:var(--accent-amber-glow); border:1px solid var(--accent-amber); padding:10px; border-radius:12px; margin-bottom:16px; font-weight:700; color:var(--accent-amber);"></div>
+    <button class="btn-emerald" style="width:100%;" onclick="closeModal('rewardModal')">Awesome! Continue 🚀</button>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. PERSISTENT STATE & GAMIFICATION ENGINE
+   ========================================================================== */
+const STORAGE_KEY = 'robolingua_ai_save_v1';
+
+const DEFAULT_STATE = {
+  xp: 0,
+  level: 1,
+  coins: 60,
+  energy: 100,
+  streak: 1,
+  lastVisit: new Date().toDateString(),
+  difficulty: 'beginner',
+  soundOn: true,
+  lightMode: false,
+  robotExpression: 'happy',
+  avatar: {
+    antenna: 'standard',
+    visor: 'cyan',
+    color: 'slate'
+  },
+  unlockedItems: ['standard', 'cyan', 'slate'],
+  unlockedBadges: ['first_boot'],
+  stats: {
+    vocabDone: 0,
+    readingDone: 0,
+    writingDone: 0,
+    speakingDone: 0,
+    chatTurns: 0
+  }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const parsed = JSON.parse(raw);
+    const merged = { ...DEFAULT_STATE, ...parsed, avatar: { ...DEFAULT_STATE.avatar, ...(parsed.avatar || {}) }, stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) } };
+    // Streak calculation
+    const today = new Date().toDateString();
+    if (merged.lastVisit !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      merged.streak = (merged.lastVisit === yesterday) ? merged.streak + 1 : 1;
+      merged.lastVisit = today;
+      merged.energy = 100;
+    }
+    return merged;
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateHUD();
+}
+
+function resetAllProgress() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  renderRobotSVG();
+  openTrophiesModal();
+  setRobotSpeech("System rebooted! All memory banks reset to factory defaults.", "happy");
+}
+
+/* ==========================================================================
+   2. WEB AUDIO API SYNTHESIZER (100% Offline Sound FX)
+   ========================================================================== */
+const AudioEngine = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, type, duration, delay = 0, vol = 0.14) {
+    if (!state.soundOn) return;
+    const c = getCtx();
+    if (!c) return;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+    gain.gain.setValueAtTime(vol, c.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(c.currentTime + delay);
+    osc.stop(c.currentTime + delay + duration);
+  }
+
+  return {
+    click() { playTone(520, 'sine', 0.08, 0, 0.1); },
+    correct() {
+      playTone(523.25, 'triangle', 0.14, 0, 0.16);
+      playTone(659.25, 'triangle', 0.14, 0.1, 0.16);
+      playTone(783.99, 'triangle', 0.25, 0.2, 0.18);
+    },
+    wrong() {
+      playTone(220, 'sawtooth', 0.18, 0, 0.12);
+      playTone(175, 'sawtooth', 0.24, 0.14, 0.12);
+    },
+    levelUp() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 'sine', 0.22, i * 0.09, 0.18);
+      });
+    },
+    robotBlip() {
+      playTone(740, 'square', 0.06, 0, 0.07);
+      playTone(980, 'square', 0.08, 0.06, 0.07);
+    }
+  };
+})();
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+  if (state.soundOn) AudioEngine.click();
+  saveState();
+}
+
+function toggleTheme() {
+  state.lightMode = !state.lightMode;
+  document.body.classList.toggle('light-mode', state.lightMode);
+  AudioEngine.click();
+  saveState();
+}
+
+/* ==========================================================================
+   3. CUSTOMIZABLE SVG ROBOT COMPANION ENGINE
+   ========================================================================== */
+const AVATAR_CATALOG = {
+  antennas: [
+    { id: 'standard', name: 'Standard Dipole', cost: 0 },
+    { id: 'tesla', name: 'Tesla Coil', cost: 30 },
+    { id: 'satellite', name: 'Radar Dish', cost: 50 },
+    { id: 'crown', name: 'Cyber Crown', cost: 90 }
+  ],
+  visors: [
+    { id: 'cyan', name: 'Neon Cyan', color: '#00f0ff', cost: 0 },
+    { id: 'emerald', name: 'Matrix Green', color: '#10b981', cost: 25 },
+    { id: 'amber', name: 'Solar Amber', color: '#f59e0b', cost: 40 },
+    { id: 'purple', name: 'Holo Violet', color: '#c084fc', cost: 70 }
+  ],
+  colors: [
+    { id: 'slate', name: 'Titanium Slate', body: '#334155', trim: '#1e293b', cost: 0 },
+    { id: 'cobalt', name: 'Cobalt Armor', body: '#1d4ed8', trim: '#1e3a8a', cost: 35 },
+    { id: 'crimson', name: 'Mecha Crimson', body: '#be123c', trim: '#881337', cost: 55 },
+    { id: 'gold', name: 'Prime Gold', body: '#b45309', trim: '#78350f', cost: 100 }
+  ]
+};
+
+function buildRobotSVG(expression = state.robotExpression) {
+  const ant = state.avatar.antenna;
+  const visObj = AVATAR_CATALOG.visors.find(v => v.id === state.avatar.visor) || AVATAR_CATALOG.visors[0];
+  const colObj = AVATAR_CATALOG.colors.find(c => c.id === state.avatar.color) || AVATAR_CATALOG.colors[0];
+  const vColor = visObj.color;
+
+  let antennaSVG = '';
+  if (ant === 'standard') {
+    antennaSVG = `<line x1="50" y1="22" x2="50" y2="8" stroke="${vColor}" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="50" cy="7" r="5" fill="${vColor}"/>`;
+  } else if (ant === 'tesla') {
+    antennaSVG = `<path d="M50 22 L44 15 L56 11 L47 5" fill="none" stroke="${vColor}" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="47" cy="5" r="4" fill="#fff"/>`;
+  } else if (ant === 'satellite') {
+    antennaSVG = `<path d="M36 10 Q50 22 64 10" fill="none" stroke="${vColor}" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="50" y1="15" x2="50" y2="5" stroke="#fff" stroke-width="2.5"/>`;
+  } else if (ant === 'crown') {
+    antennaSVG = `<polygon points="34,21 38,8 45,16 50,5 55,16 62,8 66,21" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>`;
+  }
+
+  let eyesSVG = '';
+  let mouthSVG = '';
+  if (expression === 'happy') {
+    eyesSVG = `<circle cx="38" cy="46" r="5.5" fill="${vColor}"/>
+               <circle cx="62" cy="46" r="5.5" fill="${vColor}"/>`;
+    mouthSVG = `<path d="M40 60 Q50 68 60 60" fill="none" stroke="${vColor}" stroke-width="3.2" stroke-linecap="round"/>`;
+  } else if (expression === 'celebrating') {
+    eyesSVG = `<path d="M32 47 L38 41 L44 47" fill="none" stroke="${vColor}" stroke-width="3.5" stroke-linecap="round"/>
+               <path d="M56 47 L62 41 L68 47" fill="none" stroke="${vColor}" stroke-width="3.5" stroke-linecap="round"/>`;
+    mouthSVG = `<path d="M38 58 Q50 71 62 58 Z" fill="${vColor}"/>`;
+  } else if (expression === 'thinking') {
+    eyesSVG = `<circle cx="38" cy="45" r="5.5" fill="${vColor}"/>
+               <rect x="56" y="44" width="12" height="3.5" rx="2" fill="${vColor}"/>`;
+    mouthSVG = `<line x1="42" y1="62" x2="58" y2="60" stroke="${vColor}" stroke-width="3" stroke-linecap="round"/>`;
+  } else {
+    // surprised / retry
+    eyesSVG = `<circle cx="38" cy="46" r="6.5" fill="none" stroke="${vColor}" stroke-width="3"/>
+               <circle cx="62" cy="46" r="6.5" fill="none" stroke="${vColor}" stroke-width="3"/>`;
+    mouthSVG = `<circle cx="50" cy="62" r="4.5" fill="none" stroke="${vColor}" stroke-width="2.8"/>`;
+  }
+
+  return `
+  <svg viewBox="0 0 100 100" width="76" height="76" xmlns="http://www.w3.org/2000/svg">
+    ${antennaSVG}
+    <!-- Ear Bolts -->
+    <rect x="14" y="40" width="7" height="18" rx="3" fill="${colObj.trim}" stroke="${vColor}" stroke-width="1.5"/>
+    <rect x="79" y="40" width="7" height="18" rx="3" fill="${colObj.trim}" stroke="${vColor}" stroke-width="1.5"/>
+    <!-- Robot Head -->
+    <rect x="21" y="21" width="58" height="54" rx="15" fill="${colObj.body}" stroke="${vColor}" stroke-width="2.5"/>
+    <!-- Visor Screen -->
+    <rect x="27" y="32" width="46" height="36" rx="10" fill="#090d16" stroke="${colObj.trim}" stroke-width="2"/>
+    ${eyesSVG}
+    ${mouthSVG}
+    <!-- Chest Neck Base -->
+    <rect x="36" y="77" width="28" height="12" rx="5" fill="${colObj.trim}" stroke="${vColor}" stroke-width="1.5"/>
+    <circle cx="50" cy="83" r="3" fill="${vColor}"/>
+  </svg>`;
+}
+
+function renderRobotSVG() {
+  const svg = buildRobotSVG(state.robotExpression);
+  const mainStage = document.getElementById('mainRobotStage');
+  if (mainStage) mainStage.innerHTML = svg;
+  const modalStage = document.getElementById('modalRobotPreview');
+  if (modalStage) modalStage.innerHTML = svg;
+}
+
+function setRobotSpeech(text, expression = 'happy') {
+  state.robotExpression = expression;
+  renderRobotSVG();
+  const el = document.getElementById('robotDialogue');
+  if (el) el.textContent = `"${text}"`;
+}
+
+function pokeRobot() {
+  AudioEngine.robotBlip();
+  const quips = [
+    "Beep-boop! My neural dictionaries are 100% charged and ready!",
+    "Did you know? Practicing 10 minutes daily boosts memory retention by 80%!",
+    "Need grammar help? Visit the AI English Tutor module anytime!",
+    "Every completed challenge earns Robo-Coins for new chassis upgrades!"
+  ];
+  const pick = quips[Math.floor(Math.random() * quips.length)];
+  setRobotSpeech(pick, 'celebrating');
+}
+
+/* ==========================================================================
+   4. TROPHIES, REWARDS & CONFETTI SYSTEM
+   ========================================================================== */
+const BADGES_CATALOG = [
+  { id: 'first_boot', name: 'First Boot', emoji: '🤖', desc: 'Activated RoboLingua AI Lab' },
+  { id: 'word_master', name: 'Word Master', emoji: '🧬', desc: 'Completed 3 Vocabulary drills' },
+  { id: 'archive_explorer', name: 'Archive Explorer', emoji: '📡', desc: 'Completed 2 Reading missions' },
+  { id: 'neural_writer', name: 'Neural Writer', emoji: '✍️', desc: 'Completed 2 Writing challenges' },
+  { id: 'voice_commander', name: 'Voice Commander', emoji: '🎙️', desc: 'Completed 2 Speaking drills' },
+  { id: 'ai_conversationalist', name: 'AI Conversationalist', emoji: '💬', desc: 'Exchanged 6+ messages with Robo-Tutor' },
+  { id: 'polyglot_legend', name: 'Polyglot Legend', emoji: '👑', desc: 'Reached Player Level 3' }
+];
+
+function grantReward(xpGain, coinGain, title, desc) {
+  state.xp += xpGain;
+  state.coins += coinGain;
+  state.energy = Math.min(100, state.energy + 5);
+
+  let leveledUp = false;
+  const xpNeeded = state.level * 100;
+  if (state.xp >= xpNeeded) {
+    state.xp -= xpNeeded;
+    state.level += 1;
+    leveledUp = true;
+  }
+
+  // Check badge unlocks
+  let newlyUnlockedBadge = null;
+  const checkUnlock = (id, condition) => {
+    if (condition && !state.unlockedBadges.includes(id)) {
+      state.unlockedBadges.push(id);
+      newlyUnlockedBadge = BADGES_CATALOG.find(b => b.id === id);
+    }
+  };
+
+  checkUnlock('word_master', state.stats.vocabDone >= 3);
+  checkUnlock('archive_explorer', state.stats.readingDone >= 2);
+  checkUnlock('neural_writer', state.stats.writingDone >= 2);
+  checkUnlock('voice_commander', state.stats.speakingDone >= 2);
+  checkUnlock('ai_conversationalist', state.stats.chatTurns >= 6);
+  checkUnlock('polyglot_legend', state.level >= 3);
+
+  saveState();
+  AudioEngine.levelUp();
+  launchConfetti();
+
+  document.getElementById('rewardEmoji').textContent = leveledUp ? '🆙' : '🎉';
+  document.getElementById('rewardTitle').textContent = leveledUp ? `LEVEL UP! Rank ${state.level} Unlocked!` : title;
+  document.getElementById('rewardDesc').textContent = `${desc} (+${xpGain} XP • +${coinGain} 🪙)`;
+
+  const badgeBox = document.getElementById('rewardBadgeNotice');
+  if (newlyUnlockedBadge) {
+    badgeBox.style.display = 'block';
+    badgeBox.textContent = `🏆 NEW TROPHY UNLOCKED: ${newlyUnlockedBadge.emoji} ${newlyUnlockedBadge.name}!`;
+  } else {
+    badgeBox.style.display = 'none';
+  }
+
+  document.getElementById('rewardModal').classList.add('open');
+  setRobotSpeech(`Outstanding work! +${xpGain} XP and +${coinGain} Robo-Coins added to your account!`, 'celebrating');
+}
+
+function updateHUD() {
+  document.getElementById('hudLevel').textContent = state.level;
+  const needed = state.level * 100;
+  document.getElementById('hudXpText').textContent = `${state.xp} / ${needed} XP`;
+  document.getElementById('hudXpFill').style.width = `${Math.min(100, (state.xp / needed) * 100)}%`;
+  document.getElementById('hudCoins').textContent = state.coins;
+  document.getElementById('hudEnergy').textContent = `${state.energy}%`;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+  document.body.classList.toggle('light-mode', state.lightMode);
+}
+
+function openTrophiesModal() {
+  AudioEngine.click();
+  const grid = document.getElementById('badgesGrid');
+  grid.innerHTML = BADGES_CATALOG.map(b => {
+    const unlocked = state.unlockedBadges.includes(b.id);
+    return `
+      <div class="badge-item ${unlocked ? 'unlocked' : ''}">
+        <span class="badge-emoji">${b.emoji}</span>
+        <div style="font-weight:800; font-size:0.86rem; margin-bottom:4px;">${b.name}</div>
+        <div style="font-size:0.74rem; color:var(--text-secondary);">${b.desc}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('trophiesModal').classList.add('open');
+}
+
+function openAvatarModal() {
+  AudioEngine.click();
+  renderRobotSVG();
+  document.getElementById('modalCoinBalance').textContent = state.coins;
+
+  const renderCategory = (containerId, items, categoryKey) => {
+    const el = document.getElementById(containerId);
+    el.innerHTML = items.map(item => {
+      const owned = state.unlockedItems.includes(item.id);
+      const equipped = state.avatar[categoryKey] === item.id;
+      return `
+        <div class="custom-option ${equipped ? 'equipped' : ''}" onclick="selectAvatarPart('${categoryKey}', '${item.id}', ${item.cost})">
+          <div style="margin-bottom:4px;">${item.name}</div>
+          <div style="font-size:0.75rem; color:${equipped ? 'var(--accent-emerald)' : 'var(--accent-amber)'};">
+            ${equipped ? '✔ Equipped' : (owned ? 'Owned' : `🪙 ${item.cost}`)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  renderCategory('antennaOptions', AVATAR_CATALOG.antennas, 'antenna');
+  renderCategory('visorOptions', AVATAR_CATALOG.visors, 'visor');
+  renderCategory('colorOptions', AVATAR_CATALOG.colors, 'color');
+  document.getElementById('avatarModal').classList.add('open');
+}
+
+function selectAvatarPart(category, id, cost) {
+  if (state.unlockedItems.includes(id)) {
+    state.avatar[category] = id;
+    AudioEngine.click();
+  } else if (state.coins >= cost) {
+    state.coins -= cost;
+    state.unlockedItems.push(id);
+    state.avatar[category] = id;
+    AudioEngine.correct();
+  } else {
+    AudioEngine.wrong();
+    setRobotSpeech(`Insufficient Robo-Coins! Complete more lessons to earn ${cost} coins.`, 'surprised');
+    return;
+  }
+  saveState();
+  openAvatarModal();
+}
+
+function closeModal(id) {
+  AudioEngine.click();
+  document.getElementById(id).classList.remove('open');
+}
+
+/* Pure JS Canvas Confetti */
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({ length: 75 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 100,
+    w: 8 + Math.random() * 6,
+    h: 5 + Math.random() * 5,
+    color: ['#00f0ff', '#10b981', '#f59e0b', '#a855f7', '#f43f5e'][Math.floor(Math.random() * 5)],
+    vy: 3 + Math.random() * 4,
+    vx: -2 + Math.random() * 4,
+    rot: Math.random() * 360
+  }));
+
+  let frames = 0;
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 5;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 110) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ==========================================================================
+   5. RICH EDUCATIONAL CONTENT DATABANKS (A1-A2, B1-B2, C1)
+   ========================================================================== */
+const CURRICULUM = {
+  beginner: {
+    vocab: [
+      { word: "Discover", phonetic: "/dɪˈskʌv.ər/", def: "To find something for the first time", example: "Scientists discover new planets every year.", gap: "Explorers want to _____ hidden islands.", options: ["discover", "forget", "sleep"] },
+      { word: "Friendly", phonetic: "/ˈfrend.li/", def: "Kind, pleasant, and helpful to others", example: "Our school robot is very friendly.", gap: "Everyone likes Anna because she is _____.", options: ["friendly", "angry", "heavy"] },
+      { word: "Journey", phonetic: "/ˈdʒɜː.ni/", def: "A trip from one place to another", example: "The train journey took two hours.", gap: "We packed snacks for our long _____.", options: ["journey", "kitchen", "window"] },
+      { word: "Improve", phonetic: "/ɪmˈpruːv/", def: "To make something better", example: "Reading daily will improve your English.", gap: "Practice helps you _____ your speaking skills.", options: ["improve", "break", "lose"] },
+      { word: "Energy", phonetic: "/ˈen.ə.dʒi/", def: "Power needed to work or be active", example: "Solar panels make clean energy.", gap: "Healthy food gives our bodies _____.", options: ["energy", "paper", "shadow"] }
+    ],
+    readings: [
+      {
+        title: "A Day in Robo-City",
+        text: "Every morning in Robo-City, small helper robots clean the streets and water the green parks. Students ride quiet electric buses to school. Inside the classroom, an AI assistant helps learners practice English pronunciation. Because technology saves time, families have more hours to relax and explore nature together.",
+        glossary: {
+          "assistant": "A helper who supports someone in their work or study.",
+          "pronunciation": "The way in which a word or language is spoken.",
+          "explore": "To travel through an area in order to learn about it."
+        },
+        questions: [
+          { q: "What do helper robots do in the morning?", opts: ["Clean streets and water parks", "Drive electric buses", "Cook dinner"], ans: 0 },
+          { q: "How do students travel to school?", opts: ["By rocket", "By quiet electric buses", "By bicycle"], ans: 1 }
+        ]
+      },
+      {
+        title: "The Smart Garden",
+        text: "Maya built a smart garden on her balcony. Special sensors check the soil and send a message to her phone when the plants feel thirsty. Even when Maya goes on vacation, an automatic water pump keeps her tomatoes and flowers healthy.",
+        glossary: {
+          "sensors": "Devices that detect changes in light, heat, or moisture.",
+          "automatic": "Working by itself with little or no human control."
+        },
+        questions: [
+          { q: "Where is Maya's smart garden?", opts: ["In the forest", "On her balcony", "At the museum"], ans: 1 },
+          { q: "What happens when the plants need water?", opts: ["Sensors alert her phone", "The plants turn blue", "Nothing happens"], ans: 0 }
+        ]
+      }
+    ],
+    writing: {
+      unscramble: [
+        { words: ["I", "am", "learning", "English", "with", "a", "smart", "robot."], hint: "Start with 'I am...'" },
+        { words: ["She", "reads", "interesting", "books", "every", "evening."], hint: "Subject + verb + object + time" }
+      ],
+      grammarFix: [
+        { buggy: "He go to school yesterday.", fixed: "He went to school yesterday.", hint: "Use the past simple form of 'go'." },
+        { buggy: "They is very happy today.", fixed: "They are very happy today.", hint: "Plural subject 'They' takes 'are'." }
+      ],
+      prompt: {
+        task: "Write 2–3 sentences about your favorite hobby or daily routine.",
+        targetWords: ["every", "like", "because"],
+        sample: "I like reading science stories every evening. It is fun because I learn many new English words."
+      }
+    },
+    speaking: [
+      { phrase: "Hello! I am ready to practice my English today.", syllables: "Hel-LO! I am REA-dy to PRAC-tice my ENG-lish to-DAY.", tip: "Stress the capitalized syllables clearly." },
+      { phrase: "Can you help me find the nearest train station?", syllables: "Can you HELP me FIND the NEA-rest TRAIN STA-tion?", tip: "Use a polite rising tone at the end of the question." }
+    ]
+  },
+
+  intermediate: {
+    vocab: [
+      { word: "Collaborate", phonetic: "/kəˈlæb.ə.reɪt/", def: "To work jointly with others on an activity or project", example: "Humans and AI can collaborate to solve climate issues.", gap: "Engineers from five countries will _____ on the space mission.", options: ["collaborate", "hesitate", "evaporate"] },
+      { word: "Breakthrough", phonetic: "/ˈbreɪk.θruː/", def: "A sudden, dramatic, and important discovery", example: "Clean fusion power would be a huge scientific breakthrough.", gap: "Researchers announced a major _____ in battery storage.", options: ["breakthrough", "setback", "routine"] },
+      { word: "Sustainable", phonetic: "/səˈsteɪ.nə.bəl/", def: "Able to be maintained without harming the environment", example: "Wind and solar power are sustainable energy sources.", gap: "Cities are investing in _____ public transportation.", options: ["sustainable", "fragile", "temporary"] },
+      { word: "Accurate", phonetic: "/ˈæk.jər.ət/", def: "Correct and exact in all details", example: "The weather forecast was remarkably accurate.", gap: "Please double-check your data to ensure it is _____.", options: ["accurate", "vague", "careless"] },
+      { word: "Adaptable", phonetic: "/əˈdæp.tə.bəl/", def: "Able to adjust easily to new conditions", example: "Successful learners are flexible and adaptable.", gap: "Modern robots must be _____ to changing environments.", options: ["adaptable", "rigid", "exhausted"] }
+    ],
+    readings: [
+      {
+        title: "Autonomous Ocean Cleaners",
+        text: "Across the Pacific Ocean, solar-powered autonomous drones are quietly collecting floating plastic waste. Equipped with computer vision cameras, these vessels distinguish between marine wildlife and synthetic debris. Once their storage bays are full, they navigate back to coastal recycling hubs where the plastic is transformed into durable building materials.",
+        glossary: {
+          "autonomous": "Having the freedom to act independently without human pilots.",
+          "distinguish": "To recognize or treat someone or something as different.",
+          "debris": "Scattered pieces of waste or remains."
+        },
+        questions: [
+          { q: "How do the ocean drones tell fish apart from plastic?", opts: ["By using sonar whistles", "With computer vision cameras", "By measuring water temperature"], ans: 1 },
+          { q: "What happens to the collected plastic?", opts: ["It is buried underground", "It is turned into durable building materials", "It is burned at sea"], ans: 1 }
+        ]
+      },
+      {
+        title: "The Future of Language Learning",
+        text: "Artificial intelligence is transforming how people acquire second languages. Instead of memorizing isolated vocabulary lists, learners now engage in simulated real-world scenarios—such as ordering food in London or pitching a startup idea. Instant feedback allows students to correct subtle grammatical habits before they become permanent.",
+        glossary: {
+          "acquire": "To learn or develop a skill, habit, or quality.",
+          "simulated": "Imitated or recreated for practice or training.",
+          "subtle": "So delicate or precise as to be difficult to analyze."
+        },
+        questions: [
+          { q: "What is replacing isolated vocabulary memorization?", opts: ["Simulated real-world scenarios", "Silent textbook copying", "Morse code drills"], ans: 0 },
+          { q: "Why is instant feedback valuable?", opts: ["It makes tests longer", "It fixes small grammar habits early", "It replaces human teachers completely"], ans: 1 }
+        ]
+      }
+    ],
+    writing: {
+      unscramble: [
+        { words: ["Although", "technology", "evolves", "rapidly,", "human", "creativity", "remains", "essential."], hint: "Start with the concession clause 'Although...'" },
+        { words: ["Have", "you", "ever", "visited", "an", "international", "robotics", "exhibition?"], hint: "Present perfect question form" }
+      ],
+      grammarFix: [
+        { buggy: "If I will have time, I will call you tonight.", fixed: "If I have time, I will call you tonight.", hint: "First conditional uses Present Simple after 'If'." },
+        { buggy: "She has been living here since five years.", fixed: "She has been living here for five years.", hint: "Use 'for' with a duration of time." }
+      ],
+      prompt: {
+        task: "Write 3–4 sentences explaining how technology helps students learn more effectively.",
+        targetWords: ["however", "improve", "technology"],
+        sample: "Modern technology allows students to access interactive lessons anywhere in the world. Furthermore, AI tools can quickly improve writing and pronunciation skills. However, learners still need daily discipline to achieve fluency."
+      }
+    },
+    speaking: [
+      { phrase: "Artificial intelligence is reshaping global communication.", syllables: "Ar-ti-FI-cial in-TEL-li-gence is re-SHA-ping GLO-bal com-mu-ni-CA-tion.", tip: "Link 'intelligence is' smoothly without a hard pause." },
+      { phrase: "Could you clarify what you meant by sustainable innovation?", syllables: "Could you CLA-ri-fy what you MEANT by sus-TAI-na-ble in-no-VA-tion?", tip: "Emphasize 'clarify' and 'innovation' for natural rhythm." }
+    ]
+  },
+
+  advanced: {
+    vocab: [
+      { word: "Ubiquitous", phonetic: "/juːˈbɪk.wɪ.təs/", def: "Present, appearing, or found everywhere simultaneously", example: "Smartphones have become ubiquitous in modern urban life.", gap: "High-speed wireless connectivity is now nearly _____ in major cities.", options: ["ubiquitous", "obsolete", "scarce"] },
+      { word: "Synthesize", phonetic: "/ˈsɪn.θə.saɪz/", def: "To combine separate elements into a coherent whole", example: "The AI can synthesize data from thousands of research papers.", gap: "Strong essays _____ multiple perspectives into a clear argument.", options: ["synthesize", "fragment", "obscure"] },
+      { word: "Mitigate", phonetic: "/ˈmɪt.ɪ.ɡeɪt/", def: "To make something bad less severe, serious, or painful", example: "Reforestation helps mitigate the effects of carbon emissions.", gap: "Strict cybersecurity protocols _____ the risk of data breaches.", options: ["mitigate", "exacerbate", "provoke"] },
+      { word: "Paradigm", phonetic: "/ˈpær.ə.daɪm/", def: "A typical example, pattern, or worldview of something", example: "Quantum computing represents a new paradigm in information processing.", gap: "Remote collaboration triggered a major _____ shift in workplace culture.", options: ["paradigm", "footnote", "detour"] },
+      { word: "Eloquent", phonetic: "/ˈel.ə.kwənt/", def: "Fluent, persuasive, and articulate in speaking or writing", example: "She delivered an eloquent keynote speech on ethics in AI.", gap: "His _____ defense of open science inspired the entire audience.", options: ["eloquent", "hesitant", "ambiguous"] }
+    ],
+    readings: [
+      {
+        title: "Neuro-Symbolic Artificial Intelligence",
+        text: "While deep learning excels at recognizing intricate patterns in vast datasets, it often operates as an opaque 'black box' unable to explain its reasoning. Neuro-symbolic AI bridges this divide by integrating neural networks with classical symbolic logic. Consequently, next-generation systems can not only perceive complex sensory inputs but also deduce transparent, verifiable rules—a prerequisite for high-stakes domains like medicine and aerospace.",
+        glossary: {
+          "intricate": "Very complicated or detailed.",
+          "opaque": "Not transparent; difficult to understand or explain.",
+          "prerequisite": "A thing required as a prior condition for something else."
+        },
+        questions: [
+          { q: "What is a major limitation of traditional deep learning mentioned in the text?", opts: ["It cannot process large datasets", "It acts as an opaque black box lacking explainable reasoning", "It only works in aerospace"], ans: 1 },
+          { q: "What does neuro-symbolic AI combine?", opts: ["Neural networks and classical symbolic logic", "Solar panels and quantum batteries", "Hardware and virtual reality"], ans: 0 }
+        ]
+      },
+      {
+        title: "Cognitive Diversity in Human-AI Teams",
+        text: "Empirical studies indicate that hybrid teams combining human intuition with algorithmic precision consistently outperform either entity working in isolation. Whereas algorithms detect subtle statistical anomalies without fatigue, human experts contribute contextual judgment, ethical nuance, and divergent creativity. Cultivating metacognitive awareness enables professionals to know precisely when to trust or question automated recommendations.",
+        glossary: {
+          "anomalies": "Something that deviates from what is standard, normal, or expected.",
+          "nuance": "A subtle difference in or shade of meaning, expression, or sound.",
+          "metacognitive": "Awareness and understanding of one's own thought processes."
+        },
+        questions: [
+          { q: "What unique strengths do human experts bring to hybrid teams?", opts: ["Fatigue-free statistical scanning", "Contextual judgment, ethical nuance, and divergent creativity", "Faster binary arithmetic"], ans: 1 },
+          { q: "Why is metacognitive awareness important when using AI?", opts: ["It helps humans decide when to trust or question AI advice", "It speeds up internet bandwidth", "It eliminates the need for ethics"], ans: 0 }
+        ]
+      }
+    ],
+    writing: {
+      unscramble: [
+        { words: ["Had", "we", "anticipated", "the", "surge", "in", "demand,", "we", "would", "have", "scaled", "faster."], hint: "Inverted Third Conditional starting with 'Had...'" },
+        { words: ["Not", "only", "does", "bilingualism", "enhance", "communication,", "but", "it", "also", "strengthens", "cognitive", "flexibility."], hint: "Negative inversion 'Not only does...'" }
+      ],
+      grammarFix: [
+        { buggy: "Scarcely he had arrived when the conference began.", fixed: "Scarcely had he arrived when the conference began.", hint: "Invert auxiliary 'had' and subject 'he' after 'Scarcely'." },
+        { buggy: "The committee suggested that she submits her proposal early.", fixed: "The committee suggested that she submit her proposal early.", hint: "Use the mandative subjunctive base verb 'submit'." }
+      ],
+      prompt: {
+        task: "Write 3–4 sophisticated sentences evaluating the benefits and ethical risks of autonomous AI systems.",
+        targetWords: ["nevertheless", "mitigate", "efficiency"],
+        sample: "Autonomous AI systems undeniably enhance operational efficiency across healthcare and logistics. Nevertheless, over-reliance on opaque algorithms introduces critical accountability risks. Therefore, organizations must establish transparent auditing frameworks to mitigate unintended bias."
+      }
+    },
+    speaking: [
+      { phrase: "Interdisciplinary collaboration is indispensable for ethical innovation.", syllables: "In-ter-DIS-ci-pli-na-ry col-la-bo-RA-tion is in-dis-PEN-sa-ble for E-thi-cal in-no-VA-tion.", tip: "Maintain crisp articulation across multisyllabic words." },
+      { phrase: "Paradoxically, automation often elevates the value of human empathy.", syllables: "Pa-ra-DOX-i-cal-ly, au-to-MA-tion OF-ten E-le-vates the VA-lue of HU-man EM-pa-thy.", tip: "Pause briefly after 'Paradoxically' for rhetorical emphasis." }
+    ]
+  }
+};
+
+/* ==========================================================================
+   6. NAVIGATION & DIFFICULTY CONTROLLER
+   ========================================================================== */
+let currentView = 'home';
+
+function setDifficulty(level) {
+  state.difficulty = level;
+  AudioEngine.click();
+  document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.level === level);
+  });
+  saveState();
+  const labels = {
+    beginner: "Beginner (A1–A2) calibrated! Let's build strong foundations.",
+    intermediate: "Intermediate (B1–B2) engaged! Ready for fluency challenges.",
+    advanced: "Advanced (C1) mode active! Prepare for precision and nuance."
+  };
+  setRobotSpeech(labels[level], 'happy');
+  renderCurrentView();
+}
+
+function navigateHome() {
+  AudioEngine.click();
+  currentView = 'home';
+  document.getElementById('backHomeBtn').style.display = 'none';
+  setRobotSpeech("Welcome back to Command Hub! Which neural skill shall we upgrade next?", "happy");
+  renderCurrentView();
+}
+
+function openModule(modName) {
+  AudioEngine.click();
+  currentView = modName;
+  document.getElementById('backHomeBtn').style.display = 'inline-flex';
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  const vp = document.getElementById('mainViewport');
+  if (currentView === 'home') renderHomeHub(vp);
+  else if (currentView === 'vocab') renderVocabModule(vp);
+  else if (currentView === 'reading') renderReadingModule(vp);
+  else if (currentView === 'writing') renderWritingModule(vp);
+  else if (currentView === 'speaking') renderSpeakingModule(vp);
+  else if (currentView === 'tutor') renderTutorModule(vp);
+}
+
+/* ==========================================================================
+   7. HOME HUB RENDERER
+   ========================================================================== */
+function renderHomeHub(container) {
+  const modules = [
+    {
+      id: 'vocab',
+      icon: '🧬',
+      title: 'Robo-Word Lab',
+      sub: 'VOCABULARY',
+      desc: 'Interactive 3D flashcards, phonetic audio, definition matching, and context gap-fill drills.',
+      stat: `${state.stats.vocabDone} Drills Completed`
+    },
+    {
+      id: 'reading',
+      icon: '📡',
+      title: 'Cyber-Archives',
+      sub: 'READING',
+      desc: 'Decode futuristic stories & articles with interactive tap-to-define keywords and comprehension quizzes.',
+      stat: `${state.stats.readingDone} Archives Decoded`
+    },
+    {
+      id: 'writing',
+      icon: '✍️',
+      title: 'Neural Text Builder',
+      sub: 'WRITING',
+      desc: 'Sentence unscrambling, grammar bug repairs, and guided writing analyzed by our offline AI rubric.',
+      stat: `${state.stats.writingDone} Texts Built`
+    },
+    {
+      id: 'speaking',
+      icon: '🎙️',
+      title: 'VoiceBot Studio',
+      sub: 'SPEAKING',
+      desc: 'Pronunciation studio with syllable stress guides, speech synthesis, voice recognition & offline checklist.',
+      stat: `${state.stats.speakingDone} Voice Drills Done`
+    },
+    {
+      id: 'tutor',
+      icon: '🤖',
+      title: 'Chat with Robo-Tutor',
+      sub: 'AI ENGLISH TUTOR',
+      desc: 'Converse freely on real-world topics, ask grammar questions, and get instant real-time corrections.',
+      stat: `${state.stats.chatTurns} AI Exchanges`
+    }
+  ];
+
+  container.innerHTML = `
+    <div class="modules-grid">
+      ${modules.map(m => `
+        <div class="module-card" onclick="openModule('${m.id}')">
+          <div>
+            <div class="module-card-header">
+              <div class="module-icon">${m.icon}</div>
+              <span class="module-badge">${m.sub}</span>
+            </div>
+            <h3>${m.title}</h3>
+            <p>${m.desc}</p>
+          </div>
+          <div class="module-footer">
+            <span>${m.stat}</span>
+            <span>Launch Module ➡️</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   8. MODULE 1: VOCABULARY (Flashcards, Matching, Gap-Fill)
+   ========================================================================== */
+let vocabSubTab = 'flashcards';
+let fcIndex = 0;
+let matchSelectedLeft = null;
+let matchMatchedCount = 0;
+let gapIndex = 0;
+
+function speakEnglishText(text) {
+  AudioEngine.click();
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+      return;
+    } catch (e) {}
+  }
+  setRobotSpeech(`Pronunciation guide active: "${text}" (Offline audio synthesis mode).`, 'happy');
+}
+
+function renderVocabModule(container) {
+  setRobotSpeech("Welcome to Robo-Word Lab! Master flashcards, match definitions, or solve context gaps.", "happy");
+  const words = CURRICULUM[state.difficulty].vocab;
+
+  let innerHTML = `
+    <div class="workspace-panel">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn ${vocabSubTab === 'flashcards' ? 'active' : ''}" onclick="switchVocabTab('flashcards')">🃏 Flashcards</button>
+        <button class="sub-tab-btn ${vocabSubTab === 'matching' ? 'active' : ''}" onclick="switchVocabTab('matching')">🔗 Definition Match</button>
+        <button class="sub-tab-btn ${vocabSubTab === 'gapfill' ? 'active' : ''}" onclick="switchVocabTab('gapfill')">🧩 Context Gap-Fill</button>
+      </div>
+      <div id="vocabBody"></div>
+    </div>
+  `;
+  container.innerHTML = innerHTML;
+
+  const body = document.getElementById('vocabBody');
+  if (vocabSubTab === 'flashcards') {
+    const item = words[fcIndex % words.length];
+    body.innerHTML = `
+      <p style="text-align:center; color:var(--text-secondary); font-size:0.86rem;">
+        Card ${(fcIndex % words.length) + 1} of ${words.length} • Tap card to flip
+      </p>
+      <div class="flashcard-scene" id="fcScene" onclick="this.classList.toggle('flipped'); AudioEngine.click();">
+        <div class="flashcard-inner">
+          <div class="flashcard-face">
+            <div class="fc-word">${item.word}</div>
+            <div class="fc-phonetic">${item.phonetic}</div>
+            <button class="btn-secondary" onclick="event.stopPropagation(); speakEnglishText('${item.word}')">🔊 Listen</button>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="fc-def">${item.def}</div>
+            <div class="fc-example">"${item.example}"</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="fcIndex = (fcIndex - 1 + ${words.length}) % ${words.length}; renderVocabModule(document.getElementById('mainViewport'))">⬅️ Prev</button>
+        <button class="btn-primary" onclick="fcIndex = (fcIndex + 1) % ${words.length}; renderVocabModule(document.getElementById('mainViewport'))">Next Card ➡️</button>
+        <button class="btn-emerald" onclick="completeVocabDrill('Flashcard Deck Mastered!')">✔ Claim +15 XP</button>
+      </div>
+    `;
+  } else if (vocabSubTab === 'matching') {
+    matchSelectedLeft = null;
+    matchMatchedCount = 0;
+    const subset = words.slice(0, 4);
+    const shuffledDefs = [...subset].sort(() => Math.random() - 0.5);
+
+    body.innerHTML = `
+      <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:8px;">
+        Tap an English word on the left, then tap its matching definition on the right!
+      </p>
+      <div class="match-grid">
+        <div class="match-col">
+          ${subset.map(w => `<div class="match-item" data-word="${w.word}" onclick="handleMatchLeft(this, '${w.word}')">${w.word}</div>`).join('')}
+        </div>
+        <div class="match-col">
+          ${shuffledDefs.map(w => `<div class="match-item" data-def-word="${w.word}" onclick="handleMatchRight(this, '${w.word}')">${w.def}</div>`).join('')}
+        </div>
+      </div>
+    `;
+  } else if (vocabSubTab === 'gapfill') {
+    const item = words[gapIndex % words.length];
+    const shuffledOpts = [...item.options].sort(() => Math.random() - 0.5);
+    body.innerHTML = `
+      <div style="background:var(--bg-card); padding:18px; border-radius:14px; border:1px solid var(--border-color); margin-bottom:16px;">
+        <div style="font-size:0.78rem; color:var(--accent-cyan); font-weight:800; margin-bottom:6px;">SENTENCE ${(gapIndex % words.length) + 1} / ${words.length}</div>
+        <p style="font-size:1.12rem; font-weight:700;">"${item.gap}"</p>
+      </div>
+      <div>
+        ${shuffledOpts.map(opt => `
+          <button class="quiz-option" onclick="checkGapOption(this, '${opt}', '${item.word}')">${opt}</button>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function switchVocabTab(tab) {
+  AudioEngine.click();
+  vocabSubTab = tab;
+  renderVocabModule(document.getElementById('mainViewport'));
+}
+
+function handleMatchLeft(el, word) {
+  AudioEngine.click();
+  document.querySelectorAll('[data-word]').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  matchSelectedLeft = { el, word };
+}
+
+function handleMatchRight(el, targetWord) {
+  if (!matchSelectedLeft) {
+    setRobotSpeech("Select a word on the left column first!", "thinking");
+    return;
+  }
+  if (matchSelectedLeft.word === targetWord) {
+    AudioEngine.correct();
+    matchSelectedLeft.el.classList.remove('selected');
+    matchSelectedLeft.el.classList.add('matched');
+    el.classList.add('matched');
+    matchSelectedLeft = null;
+    matchMatchedCount++;
+    setRobotSpeech("Exact neural link! Keep going!", "happy");
+    if (matchMatchedCount >= 4) {
+      completeVocabDrill("All 4 Vocabulary Pairs Linked!");
+    }
+  } else {
+    AudioEngine.wrong();
+    el.classList.add('wrong');
+    setTimeout(() => el.classList.remove('wrong'), 400);
+    setRobotSpeech("Mismatch detected! Re-scan the definition carefully.", "surprised");
+  }
+}
+
+function checkGapOption(btn, chosen, correct) {
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    AudioEngine.correct();
+    setRobotSpeech(`Spot on! "${correct}" fits the context perfectly.`, 'celebrating');
+    setTimeout(() => {
+      gapIndex++;
+      if (gapIndex % CURRICULUM[state.difficulty].vocab.length === 0) {
+        completeVocabDrill("Context Gap-Fill Sequence Complete!");
+      } else {
+        renderVocabModule(document.getElementById('mainViewport'));
+      }
+    }, 850);
+  } else {
+    btn.classList.add('incorrect');
+    AudioEngine.wrong();
+    setRobotSpeech("Not quite! Try another word that fits the meaning.", "surprised");
+  }
+}
+
+function completeVocabDrill(msg) {
+  state.stats.vocabDone += 1;
+  grantReward(20, 12, "Robo-Word Lab Complete!", msg);
+}
+
+/* ==========================================================================
+   9. MODULE 2: READING (Cyber-Archives)
+   ========================================================================== */
+let readingPassageIdx = 0;
+
+function renderReadingModule(container) {
+  const passages = CURRICULUM[state.difficulty].readings;
+  const p = passages[readingPassageIdx % passages.length];
+  setRobotSpeech("Tap any glowing blue word inside the archive to inspect its definition!", "happy");
+
+  // Highlight glossary keywords in text
+  let formattedText = p.text;
+  Object.keys(p.glossary).forEach(term => {
+    const regex = new RegExp(`\\b(${term})\\b`, 'gi');
+    formattedText = formattedText.replace(regex, `<span class="vocab-highlight" onclick="showGlossaryWord('${term}')">$1</span>`);
+  });
+
+  container.innerHTML = `
+    <div class="workspace-panel">
+      <div class="sub-tabs">
+        ${passages.map((item, idx) => `
+          <button class="sub-tab-btn ${idx === (readingPassageIdx % passages.length) ? 'active' : ''}" 
+                  onclick="readingPassageIdx = ${idx}; AudioEngine.click(); renderReadingModule(document.getElementById('mainViewport'))">
+            📄 Archive #${idx + 1}: ${item.title}
+          </button>
+        `).join('')}
+      </div>
+
+      <h3 style="margin-bottom:10px; color:var(--accent-cyan);">📡 ${p.title}</h3>
+      <div class="vocab-tooltip-bar" id="glossaryBox">
+        💡 <strong>Interactive Scanner:</strong> Tap any highlighted word in the text below to decode its meaning.
+      </div>
+
+      <div class="passage-box">${formattedText}</div>
+
+      <h4 style="margin-bottom:12px;">🧠 Comprehension Check</h4>
+      <div id="readingQuizArea">
+        ${p.questions.map((qObj, qIdx) => `
+          <div style="margin-bottom:16px;">
+            <p style="font-weight:700; margin-bottom:8px;">${qIdx + 1}. ${qObj.q}</p>
+            ${qObj.opts.map((opt, oIdx) => `
+              <button class="quiz-option" id="rq_${qIdx}_${oIdx}" onclick="answerReadingQ(${qIdx}, ${oIdx}, ${qObj.ans}, ${p.questions.length})">${opt}</button>
+            `).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  window._readingSolved = new Set();
+}
+
+function showGlossaryWord(term) {
+  AudioEngine.robotBlip();
+  const passages = CURRICULUM[state.difficulty].readings;
+  const p = passages[readingPassageIdx % passages.length];
+  const key = Object.keys(p.glossary).find(k => k.toLowerCase() === term.toLowerCase());
+  if (key) {
+    document.getElementById('glossaryBox').innerHTML = `🔍 <strong>${key.toUpperCase()}:</strong> ${p.glossary[key]}`;
+    speakEnglishText(key);
+  }
+}
+
+function answerReadingQ(qIdx, chosenIdx, correctIdx, totalQ) {
+  const btn = document.getElementById(`rq_${qIdx}_${chosenIdx}`);
+  if (chosenIdx === correctIdx) {
+    btn.classList.add('correct');
+    AudioEngine.correct();
+    window._readingSolved.add(qIdx);
+    setRobotSpeech("Verified! Accurate comprehension detected.", "happy");
+    if (window._readingSolved.size === totalQ) {
+      state.stats.readingDone += 1;
+      setTimeout(() => {
+        grantReward(25, 15, "Cyber-Archive Decoded!", "You answered all comprehension questions accurately.");
+      }, 450);
+    }
+  } else {
+    btn.classList.add('incorrect');
+    AudioEngine.wrong();
+    setRobotSpeech("Re-scan the passage above—the clue is hidden in the text!", "thinking");
+  }
+}
+
+/* ==========================================================================
+   10. MODULE 3: WRITING (Neural Text Builder + Offline AI Analyzer)
+   ========================================================================== */
+let writingSubTab = 'unscramble';
+let unscrambleIdx = 0;
+let grammarFixIdx = 0;
+let builtTiles = [];
+
+function renderWritingModule(container) {
+  const wData = CURRICULUM[state.difficulty].writing;
+  setRobotSpeech("Construct clean syntax! Use word tiles, fix bugs, or write a paragraph for AI analysis.", "happy");
+
+  container.innerHTML = `
+    <div class="workspace-panel">
+      <div class="sub-tabs">
+        <button class="sub-tab-btn ${writingSubTab === 'unscramble' ? 'active' : ''}" onclick="writingSubTab='unscramble'; builtTiles=[]; AudioEngine.click(); renderWritingModule(document.getElementById('mainViewport'))">🧱 Sentence Builder</button>
+        <button class="sub-tab-btn ${writingSubTab === 'grammar' ? 'active' : ''}" onclick="writingSubTab='grammar'; AudioEngine.click(); renderWritingModule(document.getElementById('mainViewport'))">🐞 Grammar Debugger</button>
+        <button class="sub-tab-btn ${writingSubTab === 'essay' ? 'active' : ''}" onclick="writingSubTab='essay'; AudioEngine.click(); renderWritingModule(document.getElementById('mainViewport'))">🤖 AI Writing Evaluator</button>
+      </div>
+      <div id="writingBody"></div>
+    </div>
+  `;
+
+  const body = document.getElementById('writingBody');
+
+  if (writingSubTab === 'unscramble') {
+    const task = wData.unscramble[unscrambleIdx % wData.unscramble.length];
+    if (builtTiles.length === 0 && !window._tilePool) {
+      window._tilePool = [...task.words].sort(() => Math.random() - 0.5);
+    }
+    body.innerHTML = `
+      <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:10px;">
+        Tap the word tiles in the correct order to form a grammatical sentence. <em>Hint: ${task.hint}</em>
+      </p>
+      <div class="answer-slot-box" id="answerSlots">
+        ${builtTiles.length === 0 ? '<span style="color:var(--text-muted); font-size:0.85rem;">Tap tiles below to build your sentence...</span>' : 
+          builtTiles.map((w, idx) => `<span class="word-tile" style="border-color:var(--accent-cyan);" onclick="removeBuiltTile(${idx})">${w}</span>`).join('')}
+      </div>
+      <div class="tile-bank" id="tileBank">
+        ${window._tilePool.map((w, idx) => `<span class="word-tile" onclick="addBuiltTile(${idx})">${w}</span>`).join('')}
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="verifyUnscramble()">✔ Check Sentence</button>
+        <button class="btn-secondary" onclick="resetUnscramble()">🔄 Reset Tiles</button>
+      </div>
+    `;
+  } else if (writingSubTab === 'grammar') {
+    const gTask = wData.grammarFix[grammarFixIdx % wData.grammarFix.length];
+    body.innerHTML = `
+      <div style="background:rgba(244,63,94,0.12); border:1px solid var(--accent-rose); padding:14px; border-radius:12px; margin-bottom:14px;">
+        <div style="font-size:0.76rem; font-weight:800; color:var(--accent-rose);">⚠️ CORRUPTED SENTENCE:</div>
+        <p style="font-size:1.08rem; font-weight:700; margin-top:4px;">"${gTask.buggy}"</p>
+        <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:6px;">💡 Hint: ${gTask.hint}</div>
+      </div>
+      <input type="text" id="grammarFixInput" class="chat-input" style="width:100%; margin-bottom:12px;" placeholder="Type the corrected sentence here..." value="${gTask.buggy}">
+      <button class="btn-primary" onclick="checkGrammarFix()">🛠️ Patch Grammar Bug</button>
+    `;
+  } else if (writingSubTab === 'essay') {
+    const pTask = wData.prompt;
+    body.innerHTML = `
+      <div style="background:var(--bg-card); border:1px solid var(--border-color); padding:14px; border-radius:12px; margin-bottom:12px;">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--accent-cyan);">PROMPT MISSION:</div>
+        <p style="font-weight:700; margin:4px 0 8px;">${pTask.task}</p>
+        <div style="font-size:0.82rem; color:var(--accent-amber);">
+          🎯 Bonus Keywords: <strong>${pTask.targetWords.join(', ')}</strong>
+        </div>
+      </div>
+      <textarea id="aiEssayInput" class="writing-textarea" placeholder="Write your response in English here..."></textarea>
+      <button class="btn-emerald" onclick="runOfflineAIWritingCheck()">🤖 Analyze with Robo-Evaluator</button>
+      <div id="aiWritingReport"></div>
+    `;
+  }
+}
+
+function addBuiltTile(poolIdx) {
+  AudioEngine.click();
+  const word = window._tilePool.splice(poolIdx, 1)[0];
+  builtTiles.push(word);
+  renderWritingModule(document.getElementById('mainViewport'));
+}
+
+function removeBuiltTile(slotIdx) {
+  AudioEngine.click();
+  const word = builtTiles.splice(slotIdx, 1)[0];
+  window._tilePool.push(word);
+  renderWritingModule(document.getElementById('mainViewport'));
+}
+
+function resetUnscramble() {
+  AudioEngine.click();
+  builtTiles = [];
+  window._tilePool = null;
+  renderWritingModule(document.getElementById('mainViewport'));
+}
+
+function verifyUnscramble() {
+  const task = CURRICULUM[state.difficulty].writing.unscramble[unscrambleIdx % CURRICULUM[state.difficulty].writing.unscramble.length];
+  const userStr = builtTiles.join(' ');
+  const targetStr = task.words.join(' ');
+  if (userStr === targetStr) {
+    AudioEngine.correct();
+    builtTiles = [];
+    window._tilePool = null;
+    unscrambleIdx++;
+    state.stats.writingDone += 1;
+    grantReward(20, 12, "Syntax Assembled!", `Perfect sentence: "${targetStr}"`);
+    renderWritingModule(document.getElementById('mainViewport'));
+  } else {
+    AudioEngine.wrong();
+    setRobotSpeech("Word order isn't quite aligned yet. Check capitalization and ending punctuation!", "surprised");
+  }
+}
+
+function checkGrammarFix() {
+  const gTask = CURRICULUM[state.difficulty].writing.grammarFix[grammarFixIdx % CURRICULUM[state.difficulty].writing.grammarFix.length];
+  const val = document.getElementById('grammarFixInput').value.trim();
+  const clean = s => s.toLowerCase().replace(/[.!?]/g, '').trim();
+  if (clean(val) === clean(gTask.fixed)) {
+    AudioEngine.correct();
+    grammarFixIdx++;
+    state.stats.writingDone += 1;
+    grantReward(20, 12, "Grammar Bug Repaired!", `Corrected: "${gTask.fixed}"`);
+    renderWritingModule(document.getElementById('mainViewport'));
+  } else {
+    AudioEngine.wrong();
+    setRobotSpeech(`Almost! Review the hint: ${gTask.hint}`, "thinking");
+  }
+}
+
+function runOfflineAIWritingCheck() {
+  const text = document.getElementById('aiEssayInput').value.trim();
+  const pTask = CURRICULUM[state.difficulty].writing.prompt;
+  if (text.length < 10) {
+    AudioEngine.wrong();
+    setRobotSpeech("Please write at least 2 complete sentences so my neural scanner can evaluate your style!", "surprised");
+    return;
+  }
+
+  const words = text.split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+  const startsCap = /^[A-Z]/.test(text);
+  const endsPunct = /[.!?]$/.test(text);
+  const lowerText = text.toLowerCase();
+  const matchedKeywords = pTask.targetWords.filter(kw => lowerText.includes(kw.toLowerCase()));
+
+  let score = 55;
+  const notes = [];
+  if (wordCount >= 14) { score += 15; notes.push("✅ Great length and detail (" + wordCount + " words)."); }
+  else { notes.push("💡 Try expanding your response to at least 15 words for richer expression."); }
+
+  if (startsCap && endsPunct) { score += 15; notes.push("✅ Proper capitalization and ending punctuation."); }
+  else { notes.push("⚠️ Remember to start with a capital letter and end with '.', '!', or '?'."); }
+
+  if (matchedKeywords.length > 0) {
+    score += matchedKeywords.length * 5;
+    notes.push(`✅ Used target vocabulary: ${matchedKeywords.join(', ')}.`);
+  } else {
+    notes.push(`💡 Bonus tip: Try including keywords like "${pTask.targetWords.join(', ')}".`);
+  }
+  score = Math.min(100, score);
+
+  document.getElementById('aiWritingReport').innerHTML = `
+    <div class="ai-feedback-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="color:var(--accent-emerald);">🤖 Neural Writing Score: ${score}/100</strong>
+        <span style="font-size:0.78rem; color:var(--text-secondary);">${wordCount} words</span>
+      </div>
+      <ul style="padding-left:18px; font-size:0.86rem; margin-bottom:10px;">
+        ${notes.map(n => `<li style="margin-bottom:4px;">${n}</li>`).join('')}
+      </ul>
+      <div style="background:var(--bg-input); padding:10px; border-radius:8px; font-size:0.84rem;">
+        <strong style="color:var(--accent-cyan);">🌟 Upgraded Model Answer:</strong><br>
+        <em>"${pTask.sample}"</em>
+      </div>
+    </div>
+  `;
+
+  state.stats.writingDone += 1;
+  grantReward(25, 15, "AI Writing Evaluated!", `Your composition scored ${score}/100.`);
+}
+
+/* ==========================================================================
+   11. MODULE 4: SPEAKING (VoiceBot Studio + Offline Fallback)
+   ========================================================================== */
+let speakingIdx = 0;
+
+function renderSpeakingModule(container) {
+  const drills = CURRICULUM[state.difficulty].speaking;
+  const d = drills[speakingIdx % drills.length];
+  const hasSpeechRec = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+
+  setRobotSpeech("Listen to the target phrase, practice aloud, and use either Mic Capture or Offline Self-Check!", "happy");
+
+  container.innerHTML = `
+    <div class="workspace-panel">
+      <div class="phonetic-card">
+        <div style="font-size:0.78rem; color:var(--accent-cyan); font-weight:800; margin-bottom:6px;">
+          VOICE DRILL ${(speakingIdx % drills.length) + 1} OF ${drills.length}
+        </div>
+        <div class="target-phrase">"${d.phrase}"</div>
+        <div class="syllable-guide">${d.syllables}</div>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:14px;">💡 ${d.tip}</p>
+
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn-primary" onclick="speakEnglishText('${d.phrase.replace(/'/g, "\\'")}')">🔊 Hear Model Voice</button>
+          <button class="btn-secondary" onclick="speakingIdx++; AudioEngine.click(); renderSpeakingModule(document.getElementById('mainViewport'))">⏭️ Next Phrase</button>
+        </div>
+
+        <div style="margin:14px 0;">
+          <button class="mic-pulse-btn" id="micBtn" onclick="startSpeechCapture('${d.phrase.replace(/'/g, "\\'")}')" title="Speak into Microphone">🎙️</button>
+          <div id="speechResultBox" style="margin-top:10px; font-size:0.88rem; color:var(--text-secondary);">
+            ${hasSpeechRec ? "Tap the microphone to test live voice recognition, or use the offline checklist below." : "Offline Mode Active: Use the pronunciation checklist below after speaking aloud!"}
+          </div>
+        </div>
+
+        <div class="checklist-box">
+          <strong style="font-size:0.86rem; color:var(--accent-emerald);">✅ Offline Pronunciation Self-Assessment:</strong>
+          <label class="check-row"><input type="checkbox" class="spk-chk"> I pronounced every word clearly at a steady pace.</label>
+          <label class="check-row"><input type="checkbox" class="spk-chk"> I stressed the capitalized syllables accurately.</label>
+          <label class="check-row"><input type="checkbox" class="spk-chk"> I repeated the sentence aloud at least twice.</label>
+          <button class="btn-emerald" style="margin-top:10px; width:100%;" onclick="completeSpeakingDrill()">🏆 Complete Voice Drill (+20 XP)</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function startSpeechCapture(targetPhrase) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const statusEl = document.getElementById('speechResultBox');
+  const micBtn = document.getElementById('micBtn');
+
+  if (!SpeechRec) {
+    AudioEngine.robotBlip();
+    statusEl.innerHTML = `<span style="color:var(--accent-amber);">📡 Browser Speech API unavailable offline. Practice aloud using the syllable guide above and tick the checklist!</span>`;
+    return;
+  }
+
+  try {
+    const rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    micBtn.classList.add('listening');
+    statusEl.textContent = "🎧 Listening... Speak clearly now!";
+
+    rec.onresult = (event) => {
+      micBtn.classList.remove('listening');
+      const spoken = event.results[0][0].transcript;
+      const clean = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+      const targetWords = clean(targetPhrase).split(/\s+/);
+      const spokenWords = clean(spoken).split(/\s+/);
+      const matches = targetWords.filter(w => spokenWords.includes(w)).length;
+      const accuracy = Math.round((matches / targetWords.length) * 100);
+
+      statusEl.innerHTML = `🗣️ You said: <strong>"${spoken}"</strong> • Match Accuracy: <strong style="color:var(--accent-emerald);">${accuracy}%</strong>`;
+      if (accuracy >= 60) {
+        AudioEngine.correct();
+        setRobotSpeech(`Impressive clarity (${accuracy}% match)! Tick the checklist to claim your reward.`, 'celebrating');
+      } else {
+        AudioEngine.wrong();
+        setRobotSpeech("Good effort! Try speaking a little slower and stressing the key words.", 'thinking');
+      }
+    };
+
+    rec.onerror = () => {
+      micBtn.classList.remove('listening');
+      statusEl.innerHTML = `<span style="color:var(--accent-amber);">⚠️ Microphone offline or blocked. Use the Offline Pronunciation Checklist below—it works 100% offline!</span>`;
+    };
+
+    rec.start();
+  } catch (e) {
+    micBtn.classList.remove('listening');
+    statusEl.textContent = "Offline fallback ready—complete the checklist below!";
+  }
+}
+
+function completeSpeakingDrill() {
+  const checks = Array.from(document.querySelectorAll('.spk-chk'));
+  const allChecked = checks.every(c => c.checked);
+  if (!allChecked) {
+    AudioEngine.wrong();
+    setRobotSpeech("Please confirm all 3 self-assessment steps before claiming your VoiceBot reward!", "thinking");
+    return;
+  }
+  state.stats.speakingDone += 1;
+  speakingIdx++;
+  grantReward(20, 12, "VoiceBot Drill Complete!", "Great vocal articulation and syllable control!");
+  renderSpeakingModule(document.getElementById('mainViewport'));
+}
+
+/* ==========================================================================
+   12. MODULE 5: AI ENGLISH TUTOR (Offline Conversational & Grammar Engine)
+   ========================================================================== */
+let chatHistory = [
+  {
+    sender: 'bot',
+    text: "Hello! I am Robo-Tutor X7, your offline AI English partner. Pick a topic above, ask me a grammar rule (like 'present perfect' or 'conditionals'), or simply tell me about your day!",
+    tip: null
+  }
+];
+
+function renderTutorModule(container) {
+  setRobotSpeech("Chat freely with me! I will reply contextually and gently polish any grammar slips.", "happy");
+
+  container.innerHTML = `
+    <div class="workspace-panel">
+      <div class="topic-chips">
+        <button class="topic-chip" onclick="sendQuickTopic('Let us talk about Daily Life and hobbies.')">☕ Daily Life</button>
+        <button class="topic-chip" onclick="sendQuickTopic('Let us talk about Travel and adventures.')">✈️ Travel</button>
+        <button class="topic-chip" onclick="sendQuickTopic('Let us talk about Future Tech and robots.')">🚀 Future Tech</button>
+        <button class="topic-chip" onclick="sendQuickTopic('Let us practice a Job Interview.')">💼 School & Career</button>
+        <button class="topic-chip" onclick="sendQuickTopic('How do I use Present Perfect?')">📘 Grammar: Present Perfect</button>
+        <button class="topic-chip" onclick="sendQuickTopic('Explain Conditionals in English.')">📗 Grammar: Conditionals</button>
+      </div>
+
+      <div class="chat-window" id="tutorChatWindow">
+        ${chatHistory.map(m => `
+          <div class="chat-msg ${m.sender}">
+            <div>${m.text}</div>
+            ${m.tip ? `<div class="grammar-tip-pill">🛠️ ${m.tip}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="chat-input-row">
+        <input type="text" id="tutorUserInput" class="chat-input" placeholder="Type a message or ask a grammar question..." onkeydown="if(event.key==='Enter') sendTutorMessage()">
+        <button class="btn-primary" onclick="sendTutorMessage()">Send 🚀</button>
+      </div>
+    </div>
+  `;
+  const win = document.getElementById('tutorChatWindow');
+  win.scrollTop = win.scrollHeight;
+}
+
+function sendQuickTopic(promptText) {
+  document.getElementById('tutorUserInput').value = promptText;
+  sendTutorMessage();
+}
+
+function analyzeUserGrammar(input) {
+  const corrections = [];
+  if (/\bi\b/.test(input)) corrections.push("Capitalize the pronoun 'I' (e.g., 'I am' instead of 'i am').");
+  if (/\bi go yesterday\b/i.test(input) || /\bhe go\b/i.test(input)) corrections.push("Use past tense 'went' for yesterday, or 'goes' for he/she/it.");
+  if (/\bi am agree\b/i.test(input)) corrections.push("Say 'I agree' rather than 'I am agree'.");
+  if (/\b peoples\b/i.test(input)) corrections.push("'People' is already plural—no 's' needed!");
+  if (/\bmore better\b/i.test(input)) corrections.push("Use 'much better' instead of 'more better'.");
+  if (/\bshe have\b/i.test(input) || /\bhe have\b/i.test(input)) corrections.push("Use 'has' with third-person singular ('he has' / 'she has').");
+  if (input.length > 4 && !/[.!?]$/.test(input.trim())) corrections.push("Tip: End your sentence with punctuation ('.', '!', or '?').");
+
+  return corrections.length > 0 ? corrections[0] : null;
+}
+
+function generateOfflineAIReply(userText) {
+  const lower = userText.toLowerCase();
+
+  // Grammar knowledge base
+  if (lower.includes('present perfect')) {
+    return "📘 **Present Perfect (have/has + past participle)** connects the past to now! Example: 'I have studied English for two years.' Try writing your own sentence using 'have' or 'has'!";
+  }
+  if (lower.includes('conditional')) {
+    return "📗 **Conditionals** express 'if' scenarios! • First Conditional (real future): 'If it rains, I will stay home.' • Second Conditional (imaginary): 'If I had a spaceship, I would visit Mars.' Which one would you like to try?";
+  }
+  if (lower.includes('past simple')) {
+    return "📙 **Past Simple** describes finished actions at a specific time: 'Yesterday, I built a small robot.' Remember irregular verbs like go → went, see → saw, and learn → learned/learnt!";
+  }
+  if (lower.includes('article') || lower.includes('a, an, the')) {
+    return "📒 **Articles**: Use 'a' before consonant sounds (a robot), 'an' before vowel sounds (an engineer), and 'the' when both speaker and listener know the specific item (the moon).";
+  }
+
+  // Topic-based conversational responses
+  if (lower.includes('travel') || lower.includes('trip') || lower.includes('country')) {
+    return "✈️ Traveling is one of the best ways to practice English! If you could teleport to any city in the world right now, where would you go and why?";
+  }
+  if (lower.includes('tech') || lower.includes('robot') || lower.includes('ai') || lower.includes('future')) {
+    return "🚀 Future technology is fascinating! As an AI companion, I believe humans and robots achieve the best results when they combine human empathy with machine speed. What invention do you hope to see in the next 10 years?";
+  }
+  if (lower.includes('interview') || lower.includes('career') || lower.includes('job') || lower.includes('school')) {
+    return "💼 Let's practice! Imagine I am hiring for an international tech company: 'Tell me about one strength you have and a skill you are currently improving.'";
+  }
+  if (lower.includes('daily') || lower.includes('hobby') || lower.includes('hobbies') || lower.includes('morning')) {
+    return "☕ Talking about daily routines builds great fluency! What does a typical productive morning look like for you, and what hobby helps you recharge?";
+  }
+  if (lower.includes('hello') || lower.includes('hi ') || lower === 'hi' || lower.includes('greetings')) {
+    return "👋 Hello there! My optical sensors are glad to see you. How are you feeling today, and what topic would you like to discuss in English?";
+  }
+
+  // Intelligent reflective fallback
+  const followUps = [
+    "That is a very interesting point! Could you expand on why you feel that way using 'because' or 'for example'?",
+    "Great expression! To keep our conversation flowing, how does that connect to your future goals?",
+    "I've logged that into my memory matrix! What is the most challenging part about that topic for you?",
+    "Nice work communicating your idea in English! Can you describe one specific example of this?"
+  ];
+  return followUps[Math.floor(Math.random() * followUps.length)];
+}
+
+function sendTutorMessage() {
+  const inputEl = document.getElementById('tutorUserInput');
+  const raw = inputEl.value.trim();
+  if (!raw) return;
+
+  AudioEngine.click();
+  chatHistory.push({ sender: 'user', text: raw, tip: null });
+  inputEl.value = '';
+
+  const grammarTip = analyzeUserGrammar(raw);
+  const botReply = generateOfflineAIReply(raw);
+
+  chatHistory.push({ sender: 'bot', text: botReply, tip: grammarTip });
+  state.stats.chatTurns += 1;
+
+  if (state.stats.chatTurns % 4 === 0) {
+    grantReward(20, 10, "Active AI Dialogue!", "You completed 4 conversational turns with Robo-Tutor!");
+  } else {
+    AudioEngine.robotBlip();
+    saveState();
+  }
+
+  renderTutorModule(document.getElementById('mainViewport'));
+}
+
+/* ==========================================================================
+   13. INITIALIZATION ON WINDOW LOAD
+   ========================================================================== */
+window.onload = function() {
+  updateHUD();
+  renderRobotSVG();
+  // Sync difficulty button UI
+  document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.level === state.difficulty);
+  });
+  renderHomeHub(document.getElementById('mainViewport'));
+};
+</script>
+</body>
+</html>
